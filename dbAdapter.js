@@ -49,7 +49,7 @@ function getSupabaseClient(config) {
   if (supabaseClientInstance && currentSupabaseConfigKey === key) {
     return supabaseClientInstance;
   }
-  if (config.supabaseUrl && config.supabaseAnonKey && config.supabaseUrl.startsWith('http')) {
+  if (config.supabaseUrl && config.supabaseAnonKey && config.supabaseUrl.startsWith('https://')) {
     supabaseClientInstance = createClient(config.supabaseUrl, config.supabaseAnonKey, {
       auth: { persistSession: false }
     });

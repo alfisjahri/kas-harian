@@ -714,15 +714,15 @@ function createTxCard(t) {
         </span>
       </div>
       <p class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(t.description)}</p>
-      <p class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">${t.date}</p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">${escapeHtml(t.date)}</p>
     </div>
     <div class="text-right flex-shrink-0">
       <p class="font-bold font-mono ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
         ${isIncome ? '+' : '-'} ${formatRp(t.amount)}
       </p>
       <div class="space-x-2 text-xs mt-1">
-        <button data-action="edit" data-id="${t.id}" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Edit</button>
-        <button data-action="delete" data-id="${t.id}" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Hapus</button>
+        <button data-action="edit" data-id="${escapeHtml(t.id)}" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Edit</button>
+        <button data-action="delete" data-id="${escapeHtml(t.id)}" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Hapus</button>
       </div>
     </div>
   `;
@@ -1102,12 +1102,18 @@ async function handleExportCSV() {
   const PapaModule = await import('papaparse');
   const Papa = PapaModule.default || PapaModule;
 
+  // Cegah CSV/formula injection: sel teks yang diawali = + - @ atau tab/CR
+  // dieksekusi sebagai formula saat dibuka di spreadsheet.
+  const csvSafe = (v) => {
+    const s = String(v ?? '');
+    return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+  };
   const exportData = data.map(t => ({
-    'Tanggal': t.date,
-    'Tipe': t.type,
-    'Kategori': CATEGORIES[t.category]?.name || t.category || 'Lain-lain',
+    'Tanggal': csvSafe(t.date),
+    'Tipe': csvSafe(t.type),
+    'Kategori': csvSafe(CATEGORIES[t.category]?.name || t.category || 'Lain-lain'),
     'Nominal': t.amount,
-    'Keterangan': t.description
+    'Keterangan': csvSafe(t.description)
   }));
 
   const csvString = Papa.unparse(exportData);
